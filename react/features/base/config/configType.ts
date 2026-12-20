@@ -480,6 +480,10 @@ export interface IConfig {
     fileSharing?: {
         apiUrl?: string;
         enabled?: boolean;
+
+        /**
+         * Maximum file size limit in bytes (-1 disables the limit).
+         */
         maxFileSize?: number;
     };
     filmstrip?: {
@@ -666,6 +670,7 @@ export interface IConfig {
      */
     preferredTranscribeLanguage?: string;
     prejoinConfig?: {
+        disableAudioChoice?: boolean;
         enabled?: boolean;
         hideDisplayName?: boolean;
         hideExtraJoinButtons?: Array<string>;

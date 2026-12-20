@@ -861,7 +861,8 @@ var config = {
     // disablePermissionGuidanceDialog: false,
 
     // Disables the dialog that explains why the microphone and camera are needed before the browser asks for
-    // access, on the pre-join screen and when unmuting.
+    // access, on the pre-join screen and when unmuting. Unless this option is set, the pre-join and lobby screens show
+    // the device status only for a problem that no dialog explains.
     // disablePermissionPromptDialog: false,
 
     // Enabling the close page will ignore the welcome page redirection when
@@ -943,13 +944,22 @@ var config = {
 
     // Configs for prejoin page.
     // prejoinConfig: {
+    //     // Where phone audio is available, "Join with phone audio" in the join options lets the user be called
+    //     // or dial in after joining. Phone audio needs the guest dial-out service (guestDialOutUrl), or dial-in
+    //     // numbers (dialInNumbersUrl) that the deployment returns; with dial-in, a token that allows outbound calls
+    //     // also offers Call me. When the pre-call test (preCallTestEnabled) finds calls blocked, the join options
+    //     // open with phone audio first. When that result only arrives after joining, phone audio is offered in the
+    //     // meeting if audio and video then fail to connect and the meeting offers dial-in.
+    //     // Set to true to keep the previous join by phone dialog and not offer phone audio in the meeting.
+    //     disableAudioChoice: false,
     //     // When 'true', it shows an intermediate page before joining, where the user can configure their devices.
     //     enabled: true,
     //     // Hides the participant name editing field in the prejoin screen.
     //     // If requireDisplayName is also set as true, a name should still be provided through
     //     // either the jwt or the userInfo from the iframe api init object in order for this to have an effect.
     //     hideDisplayName: false,
-    //     // List of buttons to hide from the extra join options dropdown.
+    //     // List of buttons to hide from the extra join options dropdown. Hiding 'by-phone' also keeps phone audio
+    //     // from being offered in the meeting.
     //     hideExtraJoinButtons: ['no-audio', 'by-phone'],
     //     // Configuration for pre-call test
     //     // By setting preCallTestEnabled, the prejoin page checks that the browser can connect through the TURN
@@ -1198,8 +1208,9 @@ var config = {
     // The custom panel (AI Assist), rendered in a side panel on web and on its own screen
     // on mobile. It needs `enabled`, `url`, `advisorAvailabilityUrl` and a JWT.
     // `url` has no default: without one the panel stays hidden on both platforms.
-    // `advisorAvailabilityUrl` is called after joining with the JWT and the meeting id; the
-    // button shows only if it confirms an advisor is deployed for the meeting.
+    // `advisorAvailabilityUrl` is called after joining with the JWT, the meeting id and the
+    // meeting URL; the button shows only if it confirms an advisor is deployed for the meeting.
+    // `url` is loaded with the same three values.
     // Both can also come from `customPanelUrl: { url, advisorAvailabilityUrl }` in the
     // dynamic branding data, which takes precedence over the values set here.
     // NOTE: `url` and `advisorAvailabilityUrl` cannot be overwritten through
@@ -1690,9 +1701,10 @@ var config = {
         // Only the default ones will be available.
         // disableAddingImages: false,
 
-        // Enable the V2 processing engine. When false (default), the legacy
-        // TFLite WASM engine (V1) is used. Set to true to opt in to V2.
-        // enableV2: false,
+        // V2 is the default engine. Set to false to use the legacy TFLite WASM engine (V1).
+        // V1 and the blur background need canvas filter support, which Safari lacks.
+        // Virtual backgrounds are not available on mobile browsers.
+        // enableV2: true,
 
         // V2-only tuning knobs. These have no effect when enableV2 is false. Defaults are
         // tuned for typical hardware; most deployments should not need to override them.
@@ -2219,14 +2231,14 @@ var config = {
     // If true remove the tint foreground on focused user camera in filmstrip
     // disableCameraTintForeground: false,
 
-    // File sharign service.
+    // File sharing service.
     // fileSharing: {
     //     // The URL of the file sharing service API. See resources/file-sharing.yaml for more details.
     //     apiUrl: 'https://example.com',
     //     // Whether the file sharing service is enabled or not.
     //     enabled: true,
-    //     // Maximum file size limit (-1 value disables any file size limit check)
-    //     maxFileSize: 50,
+    //     // Maximum file size limit in bytes (-1 value disables any file size limit check)
+    //     maxFileSize: 50 * 1024 * 1024,
     // },
 };
 

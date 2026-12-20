@@ -76,6 +76,18 @@ interface IProps {
     id?: string;
 
     /**
+     * Whether to leave the focus where it is when the popover opens, e.g. when the app opens it rather than the user.
+     * Without the focus lock, the content isn't announced as a dialog.
+     */
+    noFocusLock?: boolean;
+
+    /**
+     * Callback to invoke once the focus lock has taken the focus into the popover. Content that manages its own
+     * focus, such as a listbox, should move the focus from here rather than on mount.
+     */
+    onFocusLockActivation?: () => void;
+
+    /**
     * Callback to invoke when the popover has closed.
     */
     onPopoverClose: Function;
@@ -182,6 +194,7 @@ class Popover extends Component<IProps, IState> {
 
         // Bind event handlers so they are only bound once for every instance.
         this._enableFocusLock = this._enableFocusLock.bind(this);
+        this._onFocusLockActivation = this._onFocusLockActivation.bind(this);
         this._onHideDialog = this._onHideDialog.bind(this);
         this._onShowDialog = this._onShowDialog.bind(this);
         this._onKeyPress = this._onKeyPress.bind(this);
@@ -299,6 +312,7 @@ class Popover extends Component<IProps, IState> {
             headingId,
             headingLabel,
             id,
+            noFocusLock,
             overflowDrawer,
             visible,
             trigger
@@ -347,7 +361,7 @@ class Popover extends Component<IProps, IState> {
                 { visible && (
                     <DialogPortal
                         getRef = { this._setContextMenuRef }
-                        onVisible = { this._isInteractive() ? this._enableFocusLock : undefined }
+                        onVisible = { this._isInteractive() && !noFocusLock ? this._enableFocusLock : undefined }
                         setSize = { this._setContextMenuStyle }
                         style = { this.state.contextMenuStyle }
                         targetSelector = '.popover-content'>
@@ -363,6 +377,7 @@ class Popover extends Component<IProps, IState> {
                             // mouse, closing popovers rendered only while their parent is hovered (e.g. the chat
                             // message menu). The scroll lock would block scrolling the page, e.g. the chat.
                             noIsolation = { true }
+                            onActivation = { this._onFocusLockActivation }
                             returnFocus = {
 
                                 // If we return the focus to an element outside the viewport the page will scroll to
@@ -621,7 +636,24 @@ class Popover extends Component<IProps, IState> {
      * @returns {void}
      */
     _enableFocusLock() {
-        this.setState({ enableFocusLock: true });
+        // The portal reports that it is visible with a delay, by which time the popover may have been closed.
+        if (this.props.visible) {
+            this.setState({ enableFocusLock: true });
+        }
+    }
+
+    /**
+     * Notifies the content that the focus lock has taken the focus.
+     *
+     * @private
+     * @returns {void}
+     */
+    _onFocusLockActivation() {
+        const { onFocusLockActivation } = this.props;
+
+        if (onFocusLockActivation) {
+            setTimeout(onFocusLockActivation);
+        }
     }
 }
 
